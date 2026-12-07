@@ -122,6 +122,7 @@
     <div class="header-actions">
       <a id="dashboardLink" class="dash-btn" href="dashboard.html">Coach dashboard →</a>
       <span id="statusBadge" class="status offline">Connecting</span>
+      <button id="signOutBtn" class="dash-btn" type="button" style="border:0;cursor:pointer;font-family:inherit;">Sign out</button>
     </div>
   </header>
   <nav class="tabs" aria-label="Main navigation">
@@ -209,6 +210,11 @@
       setDoc, updateDoc, deleteDoc, addDoc, getDocs, serverTimestamp, collection, GAMES
     } from "./js/firebase.js";
     import { computeTeamStats, formatPlay, CHART_FIELDS, DEFAULT_CHART_OPTIONS } from "./js/stats.js";
+    import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { requireSignIn, signOutButton } from "./js/auth.js?v=1";
+
+    requireSignIn(getApp(), 'BGSN FOOTBALL TRACKER');
+    signOutButton(document.getElementById("signOutBtn"));
 
     const $ = (id) => document.getElementById(id);
     const teamNames = () => ({ home: state.game?.homeName || "Home", away: state.game?.awayName || "Away" });
