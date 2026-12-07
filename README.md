@@ -76,28 +76,10 @@ Every play has a numeric, monotonically allocated `seq` and a server timestamp. 
 
 Fields such as passer, receiver, completion, kick result, penalty details, interception/forced-fumble credit, and `noPlay` are optional and are written when applicable. The tracker also stores `stateBefore`/`stateAfter` on new plays so Undo can restore the game state after a live entry.
 
-## Firestore rules
+## Firestore rules and sign-in
 
-No Firestore rules change is required today. The current rules in the `bgsn-scoreboard` project already allow the tracker to read and write `footballGames`, and those existing rules also protect the overlay, soundboard, and scorestream collections.
+The tracker (`index.html`) asks for an email and password once per phone (`js/auth.js`). The dashboard and report never sign in, because they only read.
 
-If the project rules are tightened later, add a block like this **alongside the existing match blocks**. Do not replace the whole ruleset:
-
-```text
-rules_version = '2';
-
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /footballGames/{gameId} {
-      allow read, write: if true;
-
-      match /{subcollection=**} {
-        allow read, write: if true;
-      }
-    }
-  }
-}
-```
-
-These fully-open rules are convenient for an internal scoreboard prototype but are not appropriate for a public production application. Add authentication and restrict access before using the tracker with sensitive data.
+The real lock is `firestore.rules` in the [bgsn-scoreboard](https://github.com/BGSNvp/bgsn-scoreboard) repo. The tracker and the football scoreboard share the `bgsn-scoreboard` Firebase project, so one ruleset covers both: anyone can read `footballGames`, but only a signed-in phone can change it. Both sites are on `bgsnvp.github.io`, so signing in on one also signs that phone into the other.
 
 If a future rules change rejects a request, the UI reports Firestore errors through the red connection badge and visible error toasts; it does not silently treat a rejected write as successful.
